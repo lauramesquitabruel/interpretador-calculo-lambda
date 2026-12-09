@@ -24,6 +24,10 @@ subst (If e1 e2 e3) x v = If (subst e1 x v) (subst e2 x v) (subst e3 x v)
 subst (Let y e1 e2) x v 
   | x == y    = Let y (subst e1 x v) e2   -- y esconde x dentro de e2
   | otherwise = Let y (subst e1 x v) (subst e2 x v)
+subst (Cons e1 e2) x v = Cons (subst e1 x v) (subst e2 x v)
+subst (IsNil e) x v = IsNil (subst e x v)
+subst (Head e) x v = Head (subst e x v)
+subst (Tail e) x v = Tail (subst e x v)
 subst e _ _ = e 
 
 -- Valores: expressoes que nao podem mais ser reduzidas
@@ -31,6 +35,8 @@ isValue :: Expr -> Bool
 isValue (Num _) = True 
 isValue (Boolean _) = True 
 isValue (Lam _ _ _) = True 
+isValue (Nil _) = True 
+isValue (Cons e1 e2) = isValue e1 && isValue e2   -- lista ja avaliada
 isValue _ = False 
 
 -- Avalia ate chegar em um valor, usando a semantica de passo pequeno (step)
@@ -83,6 +89,25 @@ step (App e1 e2) = App (step e1) e2
 step (Let x e1 e2) 
   | isValue e1 = subst e2 x e1
   | otherwise  = Let x (step e1) e2
+-- Listas: primeiro avalia a cabeca, depois a cauda
+step (Cons e1 e2) 
+  | not (isValue e1) = Cons (step e1) e2
+  | not (isValue e2) = Cons e1 (step e2)
+step (IsNil e) 
+  | isValue e = case e of 
+                  Nil _ -> Boolean True 
+                  _     -> Boolean False 
+  | otherwise = IsNil (step e)
+step (Head e) 
+  | isValue e = case e of 
+                  Cons v _ -> v 
+                  _        -> error "Erro de execução: head de lista vazia"
+  | otherwise = Head (step e)
+step (Tail e) 
+  | isValue e = case e of 
+                  Cons _ vs -> vs 
+                  _         -> error "Erro de execução: tail de lista vazia"
+  | otherwise = Tail (step e)
 step e = e 
 
 execute :: Expr -> [Expr]
