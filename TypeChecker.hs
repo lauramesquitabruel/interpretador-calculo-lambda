@@ -89,6 +89,9 @@ inferType ctx (If e1 e2 e3) = do
       else if tThen /= tElse 
              then Left "Erro: Ramos do 'if' devem ter o mesmo tipo"
              else Right tThen 
+inferType ctx (Let x e1 e2) = do 
+    t1 <- inferType ctx e1 
+    inferType ((x, t1) : ctx) e2 
 
 typecheck :: Expr -> Expr 
 typecheck e = case inferType [] e of 

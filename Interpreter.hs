@@ -21,6 +21,9 @@ subst (Equal e1 e2) x v = Equal (subst e1 x v) (subst e2 x v)
 subst (Lt e1 e2) x v = Lt (subst e1 x v) (subst e2 x v)
 subst (Gt e1 e2) x v = Gt (subst e1 x v) (subst e2 x v)
 subst (If e1 e2 e3) x v = If (subst e1 x v) (subst e2 x v) (subst e3 x v)
+subst (Let y e1 e2) x v 
+  | x == y    = Let y (subst e1 x v) e2   -- y esconde x dentro de e2
+  | otherwise = Let y (subst e1 x v) (subst e2 x v)
 subst e _ _ = e 
 
 -- Valores: expressoes que nao podem mais ser reduzidas
@@ -77,6 +80,9 @@ step (App (Lam x t body) arg)
   | isValue arg = subst body x arg
   | otherwise   = App (Lam x t body) (step arg)
 step (App e1 e2) = App (step e1) e2
+step (Let x e1 e2) 
+  | isValue e1 = subst e2 x e1
+  | otherwise  = Let x (step e1) e2
 step e = e 
 
 execute :: Expr -> [Expr]

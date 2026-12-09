@@ -24,6 +24,9 @@ import Lexer
     if      { TokIf }
     then    { TokThen }
     else    { TokElse }
+    let     { TokLet }
+    in      { TokIn }
+    '='     { TokAssign }
     lam     { TokLam }
     '.'     { TokDot }
     ':'     { TokColon }
@@ -34,7 +37,7 @@ import Lexer
     ')'     { TokClosePar }
 
 -- Precedencia: da menor (primeira linha) para a maior (ultima linha)
-%nonassoc else '.'
+%nonassoc else '.' in
 %left '||'
 %left '&&'
 %nonassoc '==' '<' '>'
@@ -45,6 +48,7 @@ import Lexer
 
 Exp : lam var ':' Type '.' Exp  { Lam $2 $4 $6 }
     | if Exp then Exp else Exp  { If $2 $4 $6 }
+    | let var '=' Exp in Exp    { Let $2 $4 $6 }
     | Exp '||' Exp              { Or $1 $3 }
     | Exp '&&' Exp              { And $1 $3 }
     | Exp '==' Exp              { Equal $1 $3 }

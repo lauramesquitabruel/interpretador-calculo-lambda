@@ -20,6 +20,9 @@ data Token = TokNum Int
            | TokIf
            | TokThen
            | TokElse
+           | TokLet
+           | TokIn
+           | TokAssign
            | TokLam
            | TokDot
            | TokColon
@@ -45,6 +48,7 @@ data Expr = Num Int
           | Var Id 
           | Lam Id Ty Expr
           | App Expr Expr 
+          | Let Id Expr Expr 
           deriving (Show, Eq)
 
 data Ty = TInt 
@@ -59,6 +63,7 @@ lexer ('&':'&':cs) = TokAnd : lexer cs
 lexer ('|':'|':cs) = TokOr : lexer cs
 lexer ('=':'=':cs) = TokEqual : lexer cs
 lexer ('-':'>':cs) = TokArrow : lexer cs
+lexer ('=':cs) = TokAssign : lexer cs
 lexer ('\\':cs) = TokLam : lexer cs
 lexer ('.':cs) = TokDot : lexer cs
 lexer (':':cs) = TokColon : lexer cs
@@ -87,6 +92,8 @@ lexKw cs = case span isIdChar cs of
              ("if", rest)    -> TokIf : lexer rest 
              ("then", rest)  -> TokThen : lexer rest 
              ("else", rest)  -> TokElse : lexer rest 
+             ("let", rest)   -> TokLet : lexer rest 
+             ("in", rest)    -> TokIn : lexer rest 
              ("Int", rest)   -> TokTInt : lexer rest 
              ("Bool", rest)  -> TokTBool : lexer rest 
              (var, rest)     -> TokVar var : lexer rest 
