@@ -1,0 +1,3 @@
+-- Operadores aritmeticos: +, - e *, com * tendo maior precedencia
+-- Resultado esperado: Num 13
+(10 - 3) * 2 + 4 - 5

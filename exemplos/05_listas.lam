@@ -1,0 +1,5 @@
+-- Listas: construcao com :: e nil[T], acesso com head e tail
+-- Pega o segundo elemento da lista [10, 20, 30]
+-- Resultado esperado: Num 20
+let l = 10 :: 20 :: 30 :: nil[Int] in
+head (tail l)

@@ -33,13 +33,53 @@ inferType ctx (Sum e1 e2) = do
     if t1 == TInt && t2 == TInt 
       then Right TInt 
       else Left "Erro: Soma exige dois inteiros"
--- Fazer para Mult
+inferType ctx (Sub e1 e2) = do 
+    t1 <- inferType ctx e1 
+    t2 <- inferType ctx e2 
+    if t1 == TInt && t2 == TInt 
+      then Right TInt 
+      else Left "Erro: Subtração exige dois inteiros"
+inferType ctx (Mult e1 e2) = do 
+    t1 <- inferType ctx e1 
+    t2 <- inferType ctx e2 
+    if t1 == TInt && t2 == TInt 
+      then Right TInt 
+      else Left "Erro: Multiplicação exige dois inteiros"
+inferType ctx (And e1 e2) = do 
+    t1 <- inferType ctx e1 
+    t2 <- inferType ctx e2 
+    if t1 == TBool && t2 == TBool 
+      then Right TBool 
+      else Left "Erro: '&&' exige dois booleanos"
+inferType ctx (Or e1 e2) = do 
+    t1 <- inferType ctx e1 
+    t2 <- inferType ctx e2 
+    if t1 == TBool && t2 == TBool 
+      then Right TBool 
+      else Left "Erro: '||' exige dois booleanos"
+inferType ctx (Not e) = do 
+    t <- inferType ctx e 
+    if t == TBool 
+      then Right TBool 
+      else Left "Erro: 'not' exige um booleano"
 inferType ctx (Equal e1 e2) = do 
     t1 <- inferType ctx e1
     t2 <- inferType ctx e2 
     if t1 == TInt && t2 == TInt 
       then Right TBool 
       else Left "Erro: Comparação exige dois inteiros"
+inferType ctx (Lt e1 e2) = do 
+    t1 <- inferType ctx e1
+    t2 <- inferType ctx e2 
+    if t1 == TInt && t2 == TInt 
+      then Right TBool 
+      else Left "Erro: '<' exige dois inteiros"
+inferType ctx (Gt e1 e2) = do 
+    t1 <- inferType ctx e1
+    t2 <- inferType ctx e2 
+    if t1 == TInt && t2 == TInt 
+      then Right TBool 
+      else Left "Erro: '>' exige dois inteiros"
 inferType ctx (If e1 e2 e3) = do 
     tCond <- inferType ctx e1 
     tThen <- inferType ctx e2 
@@ -49,6 +89,35 @@ inferType ctx (If e1 e2 e3) = do
       else if tThen /= tElse 
              then Left "Erro: Ramos do 'if' devem ter o mesmo tipo"
              else Right tThen 
+inferType ctx (Let x e1 e2) = do 
+    t1 <- inferType ctx e1 
+    inferType ((x, t1) : ctx) e2 
+inferType _ (Nil t) = Right (TList t) 
+inferType ctx (Cons e1 e2) = do 
+    t1 <- inferType ctx e1 
+    t2 <- inferType ctx e2 
+    case t2 of 
+      (TList tElem) -> 
+        if t1 == tElem 
+          then Right (TList tElem) 
+          else Left $ "Erro: elemento do tipo " ++ show t1 
+                      ++ " não pode entrar em lista de " ++ show tElem 
+      _ -> Left "Erro: o lado direito de '::' deve ser uma lista"
+inferType ctx (IsNil e) = do 
+    t <- inferType ctx e 
+    case t of 
+      (TList _) -> Right TBool 
+      _ -> Left "Erro: 'isnil' exige uma lista"
+inferType ctx (Head e) = do 
+    t <- inferType ctx e 
+    case t of 
+      (TList tElem) -> Right tElem 
+      _ -> Left "Erro: 'head' exige uma lista"
+inferType ctx (Tail e) = do 
+    t <- inferType ctx e 
+    case t of 
+      (TList tElem) -> Right (TList tElem) 
+      _ -> Left "Erro: 'tail' exige uma lista"
 
 typecheck :: Expr -> Expr 
 typecheck e = case inferType [] e of 

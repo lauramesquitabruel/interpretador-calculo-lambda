@@ -1,0 +1,4 @@
+-- Expressoes lambda com anotacao de tipo e funcoes de alta ordem
+-- "aplicaDuasVezes" recebe uma funcao Int -> Int e a aplica duas vezes
+-- Resultado esperado: Num 20
+(\f : Int -> Int . \x : Int . f (f x)) (\y : Int . y * 2) 5
