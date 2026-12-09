@@ -33,6 +33,13 @@ import Lexer
     '->'    { TokArrow }
     Int     { TokTInt }
     Bool    { TokTBool }
+    nil     { TokNil }
+    '::'    { TokCons }
+    head    { TokHead }
+    tail    { TokTail }
+    isnil   { TokIsNil }
+    '['     { TokOpenBracket }
+    ']'     { TokCloseBracket }
     '('     { TokOpenPar }
     ')'     { TokClosePar }
 
@@ -41,6 +48,7 @@ import Lexer
 %left '||'
 %left '&&'
 %nonassoc '==' '<' '>'
+%right '::'
 %left '+' '-'
 %left '*'
 
@@ -54,10 +62,14 @@ Exp : lam var ':' Type '.' Exp  { Lam $2 $4 $6 }
     | Exp '==' Exp              { Equal $1 $3 }
     | Exp '<' Exp               { Lt $1 $3 }
     | Exp '>' Exp               { Gt $1 $3 }
+    | Exp '::' Exp              { Cons $1 $3 }
     | Exp '+' Exp               { Sum $1 $3 }
     | Exp '-' Exp               { Sub $1 $3 }
     | Exp '*' Exp               { Mult $1 $3 }
     | not Atom                  { Not $2 }
+    | head Atom                 { Head $2 }
+    | tail Atom                 { Tail $2 }
+    | isnil Atom                { IsNil $2 }
     | App                       { $1 }
 
 -- Aplicacao de funcao: justaposicao, associativa a esquerda (f x y = (f x) y)
@@ -68,6 +80,7 @@ Atom : num                      { Num $1 }
      | true                     { Boolean True }
      | false                    { Boolean False }
      | var                      { Var $1 }
+     | nil '[' Type ']'         { Nil $3 }
      | '(' Exp ')'              { $2 }
 
 -- Tipos: a seta e associativa a direita (Int -> Int -> Int = Int -> (Int -> Int))
@@ -76,6 +89,7 @@ Type : BaseType '->' Type       { TFun $1 $3 }
 
 BaseType : Int                  { TInt }
          | Bool                 { TBool }
+         | '[' Type ']'         { TList $2 }
          | '(' Type ')'         { $2 }
 
 { 
