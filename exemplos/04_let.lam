@@ -1,0 +1,5 @@
+-- Operador let: da nome a um valor e o usa no corpo
+-- Resultado esperado: Num 21
+let dobro = \n : Int . n * 2 in
+let x = 10 in
+dobro x + 1

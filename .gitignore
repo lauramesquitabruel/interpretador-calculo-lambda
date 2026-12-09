@@ -1,0 +1,5 @@
+# Arquivos gerados pela compilacao
+Parser.hs
+*.hi
+*.o
+main

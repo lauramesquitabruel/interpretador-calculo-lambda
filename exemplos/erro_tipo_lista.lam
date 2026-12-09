@@ -1,0 +1,3 @@
+-- Exemplo de erro de tipo: um booleano nao pode entrar em uma lista de inteiros
+-- Resultado esperado: Type error
+true :: 1 :: nil[Int]

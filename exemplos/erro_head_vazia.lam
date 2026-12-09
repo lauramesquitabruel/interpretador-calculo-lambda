@@ -1,0 +1,3 @@
+-- Exemplo de erro de execucao: head de lista vazia (passa no TypeChecker, falha no Interpreter)
+-- Resultado esperado: Erro de execucao: head de lista vazia
+head (tail (1 :: nil[Int]))

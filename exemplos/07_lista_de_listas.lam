@@ -1,0 +1,5 @@
+-- Listas de listas e listas de booleanos
+-- Monta uma lista [[1, 2], [3]] e verifica se a cauda da primeira sublista tem um so elemento
+-- Resultado esperado: Boolean True
+let ls = (1 :: 2 :: nil[Int]) :: (3 :: nil[Int]) :: nil[[Int]] in
+isnil (tail (tail (head ls)))
