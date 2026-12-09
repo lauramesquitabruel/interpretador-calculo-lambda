@@ -33,13 +33,53 @@ inferType ctx (Sum e1 e2) = do
     if t1 == TInt && t2 == TInt 
       then Right TInt 
       else Left "Erro: Soma exige dois inteiros"
--- Fazer para Mult
+inferType ctx (Sub e1 e2) = do 
+    t1 <- inferType ctx e1 
+    t2 <- inferType ctx e2 
+    if t1 == TInt && t2 == TInt 
+      then Right TInt 
+      else Left "Erro: Subtração exige dois inteiros"
+inferType ctx (Mult e1 e2) = do 
+    t1 <- inferType ctx e1 
+    t2 <- inferType ctx e2 
+    if t1 == TInt && t2 == TInt 
+      then Right TInt 
+      else Left "Erro: Multiplicação exige dois inteiros"
+inferType ctx (And e1 e2) = do 
+    t1 <- inferType ctx e1 
+    t2 <- inferType ctx e2 
+    if t1 == TBool && t2 == TBool 
+      then Right TBool 
+      else Left "Erro: '&&' exige dois booleanos"
+inferType ctx (Or e1 e2) = do 
+    t1 <- inferType ctx e1 
+    t2 <- inferType ctx e2 
+    if t1 == TBool && t2 == TBool 
+      then Right TBool 
+      else Left "Erro: '||' exige dois booleanos"
+inferType ctx (Not e) = do 
+    t <- inferType ctx e 
+    if t == TBool 
+      then Right TBool 
+      else Left "Erro: 'not' exige um booleano"
 inferType ctx (Equal e1 e2) = do 
     t1 <- inferType ctx e1
     t2 <- inferType ctx e2 
     if t1 == TInt && t2 == TInt 
       then Right TBool 
       else Left "Erro: Comparação exige dois inteiros"
+inferType ctx (Lt e1 e2) = do 
+    t1 <- inferType ctx e1
+    t2 <- inferType ctx e2 
+    if t1 == TInt && t2 == TInt 
+      then Right TBool 
+      else Left "Erro: '<' exige dois inteiros"
+inferType ctx (Gt e1 e2) = do 
+    t1 <- inferType ctx e1
+    t2 <- inferType ctx e2 
+    if t1 == TInt && t2 == TInt 
+      then Right TBool 
+      else Left "Erro: '>' exige dois inteiros"
 inferType ctx (If e1 e2 e3) = do 
     tCond <- inferType ctx e1 
     tThen <- inferType ctx e2 
