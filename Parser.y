@@ -11,6 +11,7 @@ import Lexer
     num     { TokNum $$ }
     true    { TokTrue }
     false   { TokFalse }
+    var     { TokVar $$ }
     '+'     { TokSum }
     '-'     { TokSub }
     '*'     { TokMult }
@@ -23,11 +24,17 @@ import Lexer
     if      { TokIf }
     then    { TokThen }
     else    { TokElse }
+    lam     { TokLam }
+    '.'     { TokDot }
+    ':'     { TokColon }
+    '->'    { TokArrow }
+    Int     { TokTInt }
+    Bool    { TokTBool }
     '('     { TokOpenPar }
     ')'     { TokClosePar }
 
 -- Precedencia: da menor (primeira linha) para a maior (ultima linha)
-%nonassoc else
+%nonassoc else '.'
 %left '||'
 %left '&&'
 %nonassoc '==' '<' '>'
@@ -36,7 +43,8 @@ import Lexer
 
 %% 
 
-Exp : if Exp then Exp else Exp  { If $2 $4 $6 }
+Exp : lam var ':' Type '.' Exp  { Lam $2 $4 $6 }
+    | if Exp then Exp else Exp  { If $2 $4 $6 }
     | Exp '||' Exp              { Or $1 $3 }
     | Exp '&&' Exp              { And $1 $3 }
     | Exp '==' Exp              { Equal $1 $3 }
@@ -46,12 +54,25 @@ Exp : if Exp then Exp else Exp  { If $2 $4 $6 }
     | Exp '-' Exp               { Sub $1 $3 }
     | Exp '*' Exp               { Mult $1 $3 }
     | not Atom                  { Not $2 }
+    | App                       { $1 }
+
+-- Aplicacao de funcao: justaposicao, associativa a esquerda (f x y = (f x) y)
+App : App Atom                  { App $1 $2 }
     | Atom                      { $1 }
 
 Atom : num                      { Num $1 }
      | true                     { Boolean True }
      | false                    { Boolean False }
+     | var                      { Var $1 }
      | '(' Exp ')'              { $2 }
+
+-- Tipos: a seta e associativa a direita (Int -> Int -> Int = Int -> (Int -> Int))
+Type : BaseType '->' Type       { TFun $1 $3 }
+     | BaseType                 { $1 }
+
+BaseType : Int                  { TInt }
+         | Bool                 { TBool }
+         | '(' Type ')'         { $2 }
 
 { 
 parseError :: [Token] -> a 

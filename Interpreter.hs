@@ -72,7 +72,10 @@ step (Gt e1 e2) = Gt (step e1) e2
 step (If (Boolean True) e2 _) = e2 
 step (If (Boolean False) _ e3) = e3 
 step (If e1 e2 e3) = If (step e1) e2 e3
-step (App (Lam x t body) arg) = subst body x arg
+-- Chamada por valor: o argumento e reduzido ate virar valor antes da substituicao
+step (App (Lam x t body) arg) 
+  | isValue arg = subst body x arg
+  | otherwise   = App (Lam x t body) (step arg)
 step (App e1 e2) = App (step e1) e2
 step e = e 
 

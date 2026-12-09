@@ -20,6 +20,12 @@ data Token = TokNum Int
            | TokIf
            | TokThen
            | TokElse
+           | TokLam
+           | TokDot
+           | TokColon
+           | TokArrow
+           | TokTInt
+           | TokTBool
            | TokOpenPar
            | TokClosePar
            deriving (Show, Eq)
@@ -52,6 +58,10 @@ lexer ('-':'-':cs) = lexer (dropWhile (/= '\n') cs)   -- comentario de linha
 lexer ('&':'&':cs) = TokAnd : lexer cs
 lexer ('|':'|':cs) = TokOr : lexer cs
 lexer ('=':'=':cs) = TokEqual : lexer cs
+lexer ('-':'>':cs) = TokArrow : lexer cs
+lexer ('\\':cs) = TokLam : lexer cs
+lexer ('.':cs) = TokDot : lexer cs
+lexer (':':cs) = TokColon : lexer cs
 lexer ('+':cs) = TokSum : lexer cs 
 lexer ('-':cs) = TokSub : lexer cs 
 lexer ('*':cs) = TokMult : lexer cs
@@ -77,5 +87,7 @@ lexKw cs = case span isIdChar cs of
              ("if", rest)    -> TokIf : lexer rest 
              ("then", rest)  -> TokThen : lexer rest 
              ("else", rest)  -> TokElse : lexer rest 
+             ("Int", rest)   -> TokTInt : lexer rest 
+             ("Bool", rest)  -> TokTBool : lexer rest 
              (var, rest)     -> TokVar var : lexer rest 
   where isIdChar c = isAlphaNum c || c == '_'
