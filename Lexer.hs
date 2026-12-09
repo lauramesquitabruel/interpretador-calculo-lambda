@@ -27,8 +27,14 @@ data Token = TokNum Int
 data Expr = Num Int 
           | Boolean Bool
           | Sum Expr Expr 
+          | Sub Expr Expr 
           | Mult Expr Expr 
+          | And Expr Expr 
+          | Or Expr Expr 
+          | Not Expr 
           | Equal Expr Expr 
+          | Lt Expr Expr 
+          | Gt Expr Expr 
           | If Expr Expr Expr 
           | Var Id 
           | Lam Id Ty Expr
